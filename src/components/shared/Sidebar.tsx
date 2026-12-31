@@ -14,6 +14,7 @@ import {
   FileText,
   GraduationCap,
   Laptop,
+  ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -173,6 +174,13 @@ const Sidebar: React.FC<SidebarProps> = (props) => {
         label: "Officers",
         icon: <UserRoundPen size={20} />,
         href: "/enrol-officer",
+        disabled: false,
+      },
+      {
+        id: "admins",
+        label: "Admins",
+        icon: <ShieldCheck size={20} />,
+        href: "/admins",
         disabled: false,
       },
       {

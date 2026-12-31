@@ -159,18 +159,22 @@ export function getRoleBasedRedirect(
   const normalizedRole = role.toLowerCase();
 
   // Define role-based access
+  const adminRoutes = [
+    "/dashboard",
+    "/profile",
+    "/schools",
+    "/classes",
+    "/students",
+    "/enrol-student",
+    "/enrol-officer",
+    "/admins",
+    "/academic-settings",
+    "/audit-logs",
+  ];
+
   const roleAccess = {
-    super_admin: [
-      "/dashboard",
-      "/profile",
-      "/schools",
-      "/classes",
-      "/students",
-      "/enrol-student",
-      "/enrol-officer",
-      "/academic-settings",
-      "/audit-logs",
-    ],
+    super_admin: adminRoutes,
+    subeb_admin: adminRoutes,
     subeb_officer: [
       "/officer/dashboard",
       "/officer/results",
@@ -194,7 +198,11 @@ export function getRoleBasedRedirect(
     intendedPath !== "/"
   ) {
     // Check if user has access to the intended path
-    if (normalizedRole === "super_admin") {
+    if (
+      normalizedRole === "super_admin" ||
+      normalizedRole === "subeb_admin" ||
+      normalizedRole === "admin"
+    ) {
       // Prevent access to officer and school-it routes
       if (
         intendedPath.startsWith("/officer") ||
@@ -202,8 +210,8 @@ export function getRoleBasedRedirect(
       ) {
         return "/dashboard";
       }
-      // SUPER_ADMIN has access to dashboard routes
-      const hasAccess = roleAccess.super_admin.some((route) =>
+      // Admin roles have access to dashboard routes
+      const hasAccess = adminRoutes.some((route) =>
         intendedPath.startsWith(route)
       );
       if (hasAccess) {

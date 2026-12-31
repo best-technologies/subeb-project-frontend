@@ -9,7 +9,7 @@ interface AccessState {
 export const useAccessStore = create<AccessState>((set) => ({
   isAccessReady:
     typeof window !== "undefined"
-      ? isAccessCacheValid(["super_admin", "subeb_officer", "school_it"])
+      ? isAccessCacheValid(["super_admin", "subeb_admin", "admin", "subeb_officer", "school_it"])
       : false,
   setIsAccessReady: (ready: boolean) => set({ isAccessReady: ready }),
 }));

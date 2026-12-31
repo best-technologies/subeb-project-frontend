@@ -19,18 +19,22 @@ const publicRoutes = ["/", "/forgot-password", "/reset-password"];
 const authRoutes = ["/login", "/register"];
 
 // Role-based route access
+const adminDashboardRoutes = [
+  "/dashboard",
+  "/profile",
+  "/schools",
+  "/classes",
+  "/students",
+  "/enrol-student",
+  "/enrol-officer",
+  "/admins",
+  "/academic-settings",
+  "/audit-logs",
+] as const;
+
 const roleRoutes = {
-  SUPER_ADMIN: [
-    "/dashboard",
-    "/profile",
-    "/schools",
-    "/classes",
-    "/students",
-    "/enrol-student",
-    "/enrol-officer",
-    "/academic-settings",
-    "/audit-logs",
-  ],
+  SUPER_ADMIN: adminDashboardRoutes,
+  SUBEB_ADMIN: adminDashboardRoutes,
   SUBEB_OFFICER: [
     "/officer/dashboard",
     "/officer/results",
@@ -66,13 +70,17 @@ function getRoleDefaultPath(role: string): string {
 function hasRoleAccess(role: string, pathname: string): boolean {
   const normalizedRole = role.toLowerCase();
 
-  // SUPER_ADMIN has access to dashboard routes only
-  if (normalizedRole === "super_admin") {
+  // SUPER_ADMIN, SUBEB_ADMIN, and ADMIN have access to dashboard routes only
+  if (
+    normalizedRole === "super_admin" ||
+    normalizedRole === "subeb_admin" ||
+    normalizedRole === "admin"
+  ) {
     // Prevent access to officer and school-it routes
     if (pathname.startsWith("/officer") || pathname.startsWith("/school-it")) {
       return false;
     }
-    return roleRoutes.SUPER_ADMIN.some((route) => pathname.startsWith(route));
+    return adminDashboardRoutes.some((route) => pathname.startsWith(route));
   }
 
   // SUBEB_OFFICER has access to /officer/* routes

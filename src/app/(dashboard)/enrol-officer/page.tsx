@@ -3,9 +3,11 @@
 import React, { useState, useMemo } from "react";
 import { useOfficers } from "@/services/hooks/useOfficers";
 import { Button } from "@/components/ui/Button";
-import { Plus, Search, MoreVertical, Edit2 } from "lucide-react";
+import { Plus, Search, MoreVertical, Edit2, ArrowUpCircle } from "lucide-react";
 import AddOfficerForm from "@/components/officers/AddOfficerForm";
 import EditOfficerModal from "@/components/officers/EditOfficerModal";
+import UpgradeOfficerModal from "@/components/admins/UpgradeOfficerModal";
+import { useAuthStore } from "@/store/authStore";
 import {
   Dialog,
   DialogContent,
@@ -53,12 +55,16 @@ function OfficerAvatar({ user }: OfficerAvatarProps) {
 }
 
 export default function OfficersPage() {
+  const { user } = useAuthStore();
+  const isSuperAdmin = user?.role?.toUpperCase() === "SUPER_ADMIN";
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const { data, isLoading, error } = useOfficers(page, 10, searchQuery);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedOfficer, setSelectedOfficer] = useState<any>(null);
+  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
+  const [officerToUpgrade, setOfficerToUpgrade] = useState<any>(null);
 
   const officers = Array.isArray(data?.data)
     ? data.data
@@ -105,6 +111,11 @@ export default function OfficersPage() {
       profilePicture: officer.user?.profilePicture || "",
     });
     setIsEditModalOpen(true);
+  };
+
+  const handleUpgradeClick = (officer: any) => {
+    setOfficerToUpgrade(officer);
+    setIsUpgradeModalOpen(true);
   };
 
   return (
@@ -229,6 +240,14 @@ export default function OfficersPage() {
                             <Edit2 className="mr-2 h-4 w-4" />
                             <span>Edit Officer</span>
                           </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleUpgradeClick(officer)}>
+                            <ArrowUpCircle className="mr-2 h-4 w-4 text-brand-primary" />
+                            <span>
+                              {isSuperAdmin
+                                ? "Upgrade to Admin"
+                                : "Upgrade to SUBEB Admin"}
+                            </span>
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </td>
@@ -306,6 +325,16 @@ export default function OfficersPage() {
         onClose={() => setIsEditModalOpen(false)}
         officer={selectedOfficer}
         onSuccess={() => setIsEditModalOpen(false)}
+      />
+
+      <UpgradeOfficerModal
+        isOpen={isUpgradeModalOpen}
+        onClose={() => {
+          setIsUpgradeModalOpen(false);
+          setOfficerToUpgrade(null);
+        }}
+        currentUserRole={user?.role}
+        preselectedOfficer={officerToUpgrade}
       />
     </div>
   );

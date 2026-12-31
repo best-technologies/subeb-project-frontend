@@ -5,7 +5,7 @@ import Sidebar from "@/components/shared/Sidebar";
 import { useRoleGuard } from "@/services/hooks/useAuth";
 import AccessVerificationOverlay from "@/components/shared/AccessVerificationOverlay";
 
-const ALLOWED_ROLES = ["super_admin"];
+const ALLOWED_ROLES = ["super_admin", "subeb_admin", "admin"];
 
 export default function DashboardLayout({
   children,
@@ -13,7 +13,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  useRoleGuard(ALLOWED_ROLES, "/enter-grades");
+  useRoleGuard(ALLOWED_ROLES, "/login");
 
   // Refresh function to be passed to sidebar
   const handleRefresh = () => {
@@ -31,7 +31,7 @@ export default function DashboardLayout({
       {/* Full-Page Access Verification Overlay with Backdrop over entire page & sidebar */}
       <AccessVerificationOverlay
         allowedRoles={ALLOWED_ROLES}
-        fallbackRoute="/enter-grades"
+        fallbackRoute="/login"
       />
 
       {/* Fixed Sidebar */}
